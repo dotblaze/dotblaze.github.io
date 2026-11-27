@@ -1,0 +1,89 @@
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+export function parseSidebar(markdown) {
+  const groups = [];
+  for (const line of markdown.split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    const heading = line.match(/^- ## (.+)$/);
+    const link = line.match(/^\s+- \[([^\]]+)\]\(\/docs\/\{\{version\}\}\/([a-z0-9-]+)\)$/);
+    if (heading) {
+      groups.push({ text: heading[1], collapsed: false, items: [] });
+    } else if (link && groups.length) {
+      groups.at(-1).items.push({ text: link[1], link: `/docs/${link[2]}` });
+    } else {
+      throw new Error(`Unrecognized documentation navigation: ${line}`);
+    }
+  }
+  if (!groups.length || groups.some(group => !group.items.length)) {
+    throw new Error('Documentation navigation must contain non-empty groups.');
+  }
+  return groups;
+}
+
+export function convertMarkdown(markdown) {
+  const lines = markdown.replace(/\r\n/g, '\n').split('\n');
+  let fence;
+  for (let i = 0; i < lines.length; i++) {
+    const marker = lines[i].match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+    if (fence) {
+      if (marker && marker[1][0] === fence[0] && marker[1].length >= fence.length && !marker[2].trim()) fence = undefined;
+      continue;
+    }
+    if (marker) {
+      fence = marker[1];
+      continue;
+    }
+    const anchor = lines[i].match(/^<a name="([\w-]+)"><\/a>$/);
+    if (!anchor) continue;
+    let next = i + 1;
+    while (next < lines.length && !lines[next].trim()) next++;
+    if (!/^#{1,6} .+/.test(lines[next] ?? '')) {
+      throw new Error(`Anchor "${anchor[1]}" must precede a heading.`);
+    }
+    // Use one heading ID for source links, the outline, and client-side navigation.
+    lines[i] = '';
+    lines[next] += ` {#${anchor[1]}}`;
+  }
+  // Blade expressions are documentation, not Vue template expressions.
+  return `::: v-pre\n${lines.join('\n')}\n:::\n`;
+}
+
+export function syncDocs(source, root) {
+  const destination = join(root, 'site/docs');
+  if (resolve(source) === resolve(destination)) throw new Error('Use the framework docs as the source, not the generated site/docs folder.');
+  const sidebar = parseSidebar(readFileSync(join(source, 'documentation.md'), 'utf8'));
+  // shortcut: source docs are flat Markdown files; extend the importer when they gain folders or local images.
+  const pages = new Map(readdirSync(source).filter(file => file.endsWith('.md')).map(file => [
+    file, convertMarkdown(readFileSync(join(source, file), 'utf8')),
+  ]));
+  for (const item of sidebar.flatMap(group => group.items)) {
+    if (!pages.has(`${item.link.slice('/docs/'.length)}.md`)) throw new Error(`Missing documentation page: ${item.link}`);
+  }
+  if (!pages.has('installation.md')) throw new Error('The installation page is required.');
+  pages.set('documentation.md', '# Documentation\n\n' + sidebar.map(group =>
+    `## ${group.text}\n\n${group.items.map(item => `- [${item.text}](${item.link})`).join('\n')}`,
+  ).join('\n\n') + '\n');
+  pages.set('index.md', '# DotBlaze Documentation\n\nStart with [Installation](installation.md), or browse the [full documentation](documentation.md).\n');
+
+  // Validate and read everything before replacing the disposable generated content.
+  rmSync(destination, { recursive: true, force: true });
+  mkdirSync(destination, { recursive: true });
+  for (const [file, content] of pages) writeFileSync(join(destination, file), content);
+  const sidebarPath = join(root, '.vitepress/sidebar.json');
+  mkdirSync(dirname(sidebarPath), { recursive: true });
+  writeFileSync(sidebarPath, JSON.stringify(sidebar, null, 2) + '\n');
+  return pages.size;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const source = resolve(process.argv[2] || '.sources/framework/docs');
+  try {
+    const count = syncDocs(source, process.cwd());
+    console.log(`Imported ${count} documentation pages from ${source}`);
+  } catch (error) {
+    console.error(`Docs import failed: ${error.message}\nRun npm run docs:sync -- <path-to-framework/docs>.`);
+    process.exitCode = 1;
+  }
+}

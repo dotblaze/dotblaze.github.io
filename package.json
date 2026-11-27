@@ -1,0 +1,22 @@
+{
+  "name": "dotblaze-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "docs:sync": "node scripts/sync-docs.mjs",
+    "dev": "vitepress dev --host 127.0.0.1",
+    "build": "vitepress build",
+    "preview": "vitepress preview --host 127.0.0.1",
+    "check": "node scripts/check-site.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "vitepress": "^1.6.4",
+    "vue": "^3.5.46"
+  },
+  "overrides": {
+    "vite": "^6.4.6"
+  }
+}
