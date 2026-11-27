@@ -4,35 +4,157 @@
 @source "./Home.vue";
 
 @theme {
-  --color-canvas: #0f1115;
-  --color-surface: #15171e;
-  --color-ink: #f5f1ea;
-  --color-muted: #a9a9b8;
-  --color-line: #2b2d38;
-  --color-blaze: #ff7eb1;
-  --color-ember: #ffad72;
+  --color-canvas: #ffffff;
+  --color-surface: #fafafa;
+  --color-ink: #18181b;
+  --color-muted: #64646d;
+  --color-line: #e7e7e9;
+  --color-blaze: #ff2d20;
+  --color-accent: #ce281d;
 }
 
 :root {
-  --vp-c-brand-1: #a82058;
-  --vp-c-brand-2: #bf2c68;
-  --vp-c-brand-3: #d13978;
-  --vp-c-brand-soft: #e11d7414;
+  --vp-c-brand-1: #ce281d;
+  --vp-c-brand-2: #db291d;
+  --vp-c-brand-3: #df2418;
+  --vp-c-brand-soft: #ff2d200c;
+  --vp-c-bg: var(--color-canvas);
+  --vp-c-bg-alt: var(--color-surface);
+  --vp-c-bg-soft: #f5f5f6;
+  --vp-c-bg-elv: var(--color-canvas);
+  --vp-c-text-1: var(--color-ink);
+  --vp-c-text-2: var(--color-muted);
+  --vp-c-text-3: #707079;
+  --vp-c-divider: var(--color-line);
+  --vp-c-gutter: var(--color-line);
+  --vp-c-border: #d1d1d6;
+  --vp-nav-height: 80px;
+  --vp-nav-bg-color: var(--color-canvas);
   --vp-sidebar-width: 280px;
+  --vp-sidebar-bg-color: var(--color-canvas);
+  --vp-code-block-bg: var(--color-surface);
+  --vp-code-bg: var(--vp-c-bg-soft);
+  --vp-code-color: var(--color-ink);
+  --vp-font-family-base: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 .dark {
-  --vp-c-bg: #0f1115;
-  --vp-c-bg-alt: #13151c;
-  --vp-c-bg-elv: #1b1d26;
-  --vp-c-bg-soft: #191b24;
-  --vp-c-brand-1: #ff7eb1;
-  --vp-c-brand-2: #f367a1;
-  --vp-c-brand-3: #da488b;
-  --vp-c-brand-soft: #e11d7424;
+  --color-canvas: #18181b;
+  --color-surface: #202023;
+  --color-ink: #f4f4f5;
+  --color-muted: #adadb5;
+  --color-line: #333337;
+  --color-blaze: #ff5146;
+  --color-accent: #ff7166;
+  --vp-c-brand-1: #ff7166;
+  --vp-c-brand-2: #ff5146;
+  --vp-c-brand-3: #df2418;
+  --vp-c-brand-soft: #ff514614;
+  --vp-c-bg-soft: #27272b;
+  --vp-c-text-3: #9999a3;
+  --vp-c-border: #494950;
 }
 
-.landing :is(a, pre):focus-visible { outline: 2px solid var(--color-ember); outline-offset: 4px; }
+/* One navigation, search, and appearance control for the landing page and docs. */
+.VPNavBar { background: var(--vp-nav-bg-color); }
+.VPNavBar:not(.has-sidebar) .container { max-width: 1280px; }
+.VPNavBar .divider-line { background: var(--color-line); }
+.VPNavBarTitle .title { gap: 3px; font-size: 23px; font-weight: 600; letter-spacing: -.8px; }
+.VPNavBarTitle .logo { width: 34px; height: 34px; }
+.VPNavBarTitle.has-sidebar .title { border-bottom: 0; }
+.VPNavBarSearch .DocSearch-Button { border: 1px solid var(--color-line); border-radius: 4px; background: var(--color-surface); }
+.VPContent.is-home .VPHome { margin-bottom: 0; }
+
+.site-frame { max-width: 1280px; margin-inline: auto; border-inline: 1px solid var(--color-line); }
+.hero-section::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+  background-image: linear-gradient(var(--color-line) 1px, transparent 1px), linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(90deg, transparent 35%, #00000060);
+}
+.eyebrow { font-family: var(--vp-font-family-mono); font-size: 11px; font-weight: 500; line-height: 1.8; letter-spacing: .08em; color: var(--color-accent); }
+.section-title { font-size: clamp(2.5rem, 4vw, 3.5rem); font-weight: 500; line-height: 1.08; letter-spacing: -.055em; }
+.button-primary, .button-secondary { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 24px; padding: 12px 22px; border: 1px solid transparent; border-radius: 4px; font-size: 14px; font-weight: 500; line-height: 22px; transition: background-color .2s, border-color .2s; }
+.button-primary { background: #df2418; color: #fff; }
+.button-primary:hover { background: #bf2016; }
+.button-secondary { border-color: var(--color-line); background: var(--color-canvas); }
+.button-secondary:hover { border-color: var(--color-muted); background: var(--color-surface); }
+.code-window { box-shadow: 10px 10px 0 var(--color-canvas), 11px 11px 0 var(--color-line); }
+.syntax-keyword { color: #bc2b23; }
+.syntax-type { color: #096b84; }
+.syntax-call { color: #7042a5; }
+.syntax-string { color: #277345; }
+.dark .syntax-keyword { color: #ff8a80; }
+.dark .syntax-type { color: #7acbdf; }
+.dark .syntax-call { color: #c3a0ec; }
+.dark .syntax-string { color: #91cba7; }
+.foundation-strip li { display: flex; min-height: 96px; align-items: center; justify-content: center; gap: 12px; border-left: 1px solid var(--color-line); font-size: 14px; font-weight: 600; letter-spacing: -.3px; }
+.foundation-symbol { font-family: var(--vp-font-family-mono); font-size: 20px; font-weight: 500; color: var(--color-muted); }
+.feature-card { transition: background-color .2s; }
+.feature-card:hover, .feature-card:focus-within { background: var(--color-surface); }
+.landing :is(a, pre):focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
 .landing pre:focus-visible { outline-offset: -2px; }
-.landing ::selection { background: #702d52; color: #fff; }
-.vp-doc h2 { padding-top: 32px; }
+::selection { background: #ff2d2030; }
+
+/* Keep VitePress's accessible navigation and document behavior; change the presentation. */
+.VPSidebar { border-right: 1px solid var(--color-line); }
+.VPSidebar .group + .group { border-top: 0; padding-top: 8px; }
+.VPSidebarItem.level-0 > .item > .text { font-size: 13px; font-weight: 600; }
+.VPSidebarItem.level-0 > .items { padding-top: 8px; }
+.VPSidebarItem.level-1 > .item { padding-left: 16px; border-left: 1px solid var(--color-line); }
+.VPSidebarItem.level-1 .text { padding-block: 6px; font-size: 13px; font-weight: 400; }
+.VPSidebarItem.level-1.is-active > .item { border-left-color: var(--color-blaze); background: var(--vp-c-brand-soft); }
+.VPSidebarItem.level-1.is-active > .item .text { font-weight: 500; }
+.vp-doc h1 { margin-bottom: 32px; font-size: clamp(2.25rem, 4vw, 3rem); font-weight: 500; line-height: 1.15; letter-spacing: -.045em; }
+.vp-doc h2 { margin-top: 56px; padding-top: 0; border-top: 0; font-size: 28px; font-weight: 500; letter-spacing: -.035em; }
+.vp-doc h3 { margin-top: 36px; font-size: 21px; font-weight: 500; letter-spacing: -.025em; }
+.vp-doc p, .vp-doc li { color: var(--color-muted); line-height: 1.9; }
+.vp-doc strong { color: var(--color-ink); font-weight: 600; }
+.vp-doc a { font-weight: 500; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.vp-doc :not(pre) > code { padding: 3px 6px; border: 1px solid var(--color-line); border-radius: 3px; font-size: .85em; }
+.vp-doc div[class*='language-'] { border: 1px solid var(--color-line); border-radius: 4px; }
+.vp-doc .custom-block { border-radius: 4px; }
+.VPDocAsideOutline .outline-title { font-size: 12px; font-weight: 500; }
+.VPDocAsideOutline .outline-link { font-size: 12px; }
+.VPDocFooter .pager-link { border-radius: 4px; }
+.vp-doc h1 + ul { padding-left: 0; list-style: none; }
+.vp-doc h1 + ul ul { list-style: none; }
+.vp-doc h1 + ul a { color: var(--color-ink); text-decoration: none; font-size: 14px; }
+.vp-doc h1 + ul a::before { content: '# '; color: var(--color-accent); }
+.vp-doc h1 + ul a:hover { color: var(--color-accent); }
+
+@media (min-width: 960px) {
+  .foundation-strip { display: grid; grid-template-columns: 220px 1fr; }
+  .VPNavBar:not(.has-sidebar) .VPNavBarSearch { flex-grow: 0; order: 2; padding-left: 24px; }
+  .VPNavBar.has-sidebar #local-search { width: min(100%, 360px); }
+  .VPNavBar.has-sidebar .DocSearch-Button { width: 100%; }
+  .VPNavBar.has-sidebar .DocSearch-Button-Keys { margin-left: auto; }
+  .VPSidebar .nav { padding-top: 28px; }
+}
+
+@media (max-width: 959px) {
+  .VPNavBarSearch .DocSearch-Button { width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .VPNavBarSearch .DocSearch-Button-Placeholder, .VPNavBarSearch .DocSearch-Button-Keys { display: none; }
+  .VPNavBarSearch .DocSearch-Search-Icon { margin: 0; }
+}
+
+@media (min-width: 1280px) {
+  /* The same table of contents is already available in the right-hand outline. */
+  .VPDoc.has-aside .vp-doc h1 + ul { display: none; }
+}
+
+@media (max-width: 639px) {
+  .foundation-strip > p { border-bottom: 1px solid var(--color-line); }
+  .foundation-strip li:nth-child(n + 3) { border-top: 1px solid var(--color-line); }
+  .foundation-strip li:nth-child(odd) { border-left: 0; }
+  .foundation-strip li { min-height: 76px; font-size: 12px; }
+  .foundation-symbol { font-size: 17px; }
+  .hero-section::before { mask-image: linear-gradient(transparent 30%, #00000040); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button-primary, .button-secondary, .feature-card { transition: none; }
+}

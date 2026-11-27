@@ -54,7 +54,7 @@ Publish the website workflow before enabling the framework trigger. The framewor
 | Path | Purpose |
 | --- | --- |
 | `.vitepress/theme/Home.vue` | Landing page, styled with Tailwind utilities. |
-| `.vitepress/theme/style.css` | Tailwind imports and DotBlaze theme colors. |
+| `.vitepress/theme/style.css` | Shared red/neutral palette, landing page, and documentation styles. |
 | `.vitepress/config.mjs` | Documentation theme, navigation, search, metadata. |
 | `site/index.md` | Landing page entry. |
 | `site/public/assets/` | Branding and social image. |
@@ -63,3 +63,5 @@ Publish the website workflow before enabling the framework trigger. The framewor
 | `.github/workflows/deploy.yml` | Private checkout, build, and Pages deployment. |
 
 The quickstart currently follows the source-installation flow documented by the framework. Update the landing page when the public package installation flow becomes available.
+
+The landing page and docs share VitePress navigation, local search, and light/dark appearance. The active documentation section expands automatically. `site/public/assets/banner.png` is the 1280×640 social-preview export of `banner.svg`; regenerate it when the banner changes.
