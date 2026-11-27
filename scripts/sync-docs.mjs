@@ -35,12 +35,15 @@ export function convertMarkdown(markdown) {
       fence = marker[1];
       continue;
     }
+    // Links above docs/ point into the private framework repo; keep the label, drop the dead link.
+    lines[i] = lines[i].replace(/\[([^\]]+)\]\(\.\.\/[^)]*\)/g, '$1');
     const anchor = lines[i].match(/^<a name="([\w-]+)"><\/a>$/);
     if (!anchor) continue;
     let next = i + 1;
     while (next < lines.length && !lines[next].trim()) next++;
     if (!/^#{1,6} .+/.test(lines[next] ?? '')) {
-      throw new Error(`Anchor "${anchor[1]}" must precede a heading.`);
+      lines[i] = `<a id="${anchor[1]}"></a>`;
+      continue;
     }
     // Use one heading ID for source links, the outline, and client-side navigation.
     lines[i] = '';

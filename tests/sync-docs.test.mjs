@@ -20,7 +20,20 @@ test('preserves code examples while moving legacy anchors onto headings', () => 
   assert.ok(output.includes('[Next](models.md#queries)'));
   assert.ok(output.includes(code));
   assert.ok(output.startsWith('::: v-pre\n'));
-  assert.throws(() => convertMarkdown('<a name="orphan"></a>\nText'), /precede a heading/);
+});
+
+test('unlinks paths outside the docs folder but keeps their labels and code', () => {
+  const output = convertMarkdown('See [`A.cs`](../tests/A.cs) and [docs](models.md).\n```md\n[x](../src)\n```');
+  assert.ok(output.includes('See `A.cs` and [docs](models.md).'));
+  assert.ok(output.includes('[x](../src)'));
+});
+
+test('preserves standalone and consecutive named anchors as link targets', () => {
+  const input = '<a name="introduction"></a>\n\n<a name="complete-example"></a>\n\n## Complete Example\n\n<a name="note"></a>\nText';
+  const output = convertMarkdown(input);
+  assert.ok(output.includes('<a id="introduction"></a>'));
+  assert.ok(output.includes('## Complete Example {#complete-example}'));
+  assert.ok(output.includes('<a id="note"></a>\nText'));
 });
 
 test('sync removes stale pages and leaves the last import intact on invalid input', t => {
