@@ -1,9 +1,46 @@
 import assert from 'node:assert/strict';
+import childProcess from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { convertMarkdown, parseSidebar, syncDocs } from '../scripts/sync-docs.mjs';
+import { convertMarkdown, parseSidebar, syncDocs, syncRemoteDocs } from '../scripts/sync-docs.mjs';
+
+for (const failure of [undefined, 'clone', 'sparse-checkout']) {
+  test(`remote sync cleans up and preserves existing docs on failure: ${failure ?? 'success'}`, t => {
+    const root = mkdtempSync(join(tmpdir(), 'dotblaze-sync-test-'));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    mkdirSync(join(root, 'site/docs'), { recursive: true });
+    writeFileSync(join(root, 'site/docs/installation.md'), 'Existing docs');
+    let checkout;
+    const git = t.mock.method(childProcess, 'execFileSync', (command, args) => {
+      assert.equal(command, 'git');
+      if (args[0] === 'clone') {
+        checkout = args.at(-1);
+        assert.deepEqual(args.slice(0, -1), [
+          'clone', '--depth=1', '--filter=blob:none', '--sparse', '--branch', '1.x',
+          'https://github.com/dotblaze/framework.git',
+        ]);
+        if (failure === 'clone') throw new Error('clone failed');
+      } else {
+        assert.deepEqual(args, ['-C', checkout, 'sparse-checkout', 'set', 'docs']);
+        if (failure === 'sparse-checkout') throw new Error('sparse-checkout failed');
+        mkdirSync(join(checkout, 'docs'), { recursive: true });
+        writeFileSync(join(checkout, 'docs/documentation.md'), '- ## Start\n    - [Install](/docs/{{version}}/installation)\n');
+        writeFileSync(join(checkout, 'docs/installation.md'), '# Installation\n');
+      }
+    });
+    if (failure) {
+      assert.throws(() => syncRemoteDocs(root), new RegExp(`${failure} failed`));
+      assert.equal(readFileSync(join(root, 'site/docs/installation.md'), 'utf8'), 'Existing docs');
+    } else {
+      assert.equal(syncRemoteDocs(root), 3);
+      assert.equal(readFileSync(join(root, 'site/docs/installation.md'), 'utf8'), convertMarkdown('# Installation\n'));
+    }
+    assert.equal(git.mock.callCount(), failure === 'clone' ? 1 : 2);
+    assert.ok(!existsSync(dirname(checkout)));
+  });
+}
 
 test('imports Laravel-style navigation and rejects malformed or empty sections', () => {
   const groups = parseSidebar('- ## Getting Started\n    - [Install](/docs/{{version}}/installation)\n');

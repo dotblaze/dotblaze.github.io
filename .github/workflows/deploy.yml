@@ -2,7 +2,6 @@ name: Deploy website and documentation
 
 on:
   push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -18,16 +17,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
-      - name: Pull documentation from the private framework repository
-        uses: actions/checkout@v4
-        with:
-          repository: dotblaze/framework
-          ref: main
-          token: ${{ secrets.DOCS_READ_TOKEN }}
-          path: .sources/framework
-          sparse-checkout: /docs/
-          sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:

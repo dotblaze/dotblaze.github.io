@@ -2,19 +2,19 @@
 
 **https://dotblaze.github.io** — a Tailwind CSS v4 landing page and VitePress documentation.
 
-Documentation lives in the private `dotblaze/framework` repository. GitHub Actions checks out its `docs/` folder, imports Markdown, builds the website, and deploys only `.vitepress/dist` to GitHub Pages.
+Documentation lives in the public `dotblaze/framework` repository. `npm run docs:sync` fetches its `docs/` folder from branch `1.x` and imports Markdown. GitHub Actions runs the same command, builds the website, and deploys only `.vitepress/dist` to GitHub Pages.
 
 ## Local development
 
-Use Node.js 22 or later and a local checkout of the framework:
+Use Node.js 22 or later and Git:
 
 ```sh
 npm ci
-npm run docs:sync -- ../framework/docs
+npm run docs:sync
 npm run dev
 ```
 
-Pass the actual path to your framework's `docs` folder. Run `docs:sync` again after editing source documentation.
+Sync requires internet access, but no token or existing framework checkout. It uses a temporary sparse checkout and removes it afterward. Run `docs:sync` again to fetch the latest documentation. To import unpublished local changes instead, run `npm run docs:sync -- ../framework/docs`.
 
 ```sh
 npm test
@@ -32,11 +32,9 @@ The Vite override uses the patched 6.4 release with VitePress 1.6; remove it whe
 ### Website repository: `dotblaze/dotblaze.github.io`
 
 1. Set **Settings → Pages → Source** to **GitHub Actions**.
-2. Create a fine-grained personal access token with resource owner **dotblaze**, access to **dotblaze/framework**, and **Contents: Read-only**.
-3. Store it as the website repository's Actions secret **`DOCS_READ_TOKEN`**. If the organization requires token approval, approve it before running the workflow.
-4. Push the site to `main`, or run **Deploy website and documentation** from the Actions tab.
+2. Push the site to `main`, or run **Deploy website and documentation** from the Actions tab.
 
-The default `GITHUB_TOKEN` cannot read a different private repository. The read token is used only in the checkout step, with credential persistence disabled. The private checkout and generated Markdown are ignored by git; the Pages artifact contains the rendered public site.
+`docs:sync` fetches the public framework repository over HTTPS without a token; no `DOCS_READ_TOKEN` secret is needed. An existing `DOCS_READ_TOKEN` secret can be removed. The temporary source checkout is deleted after sync and generated Markdown is ignored by git; the Pages artifact contains the rendered public site.
 
 ### Framework repository: `dotblaze/framework`
 
@@ -45,9 +43,9 @@ To rebuild automatically when documentation changes:
 1. Add the `website-docs.yml` workflow prepared in the framework's `.github/workflows/` folder.
 2. Create a fine-grained token for **dotblaze/dotblaze.github.io** with **Actions: Read and write**.
 3. Store it in the framework repository as **`WEBSITE_DEPLOY_TOKEN`**.
-4. Push a change under `docs/` to `main`. The workflow dispatches the website's `deploy.yml`, which fetches the latest documentation from the framework's `main` branch.
+4. Push a change under `docs/` to `1.x`. The workflow dispatches the website's `deploy.yml`, which fetches the latest documentation from the framework's `1.x` branch.
 
-Publish the website workflow before enabling the framework trigger. The framework stays private; the contents of its `docs/` folder become public documentation on the website.
+Publish the website workflow before enabling the framework trigger. `WEBSITE_DEPLOY_TOKEN` is still required to dispatch a workflow in another repository, even when both repositories are public.
 
 ## Structure
 
@@ -60,7 +58,7 @@ Publish the website workflow before enabling the framework trigger. The framewor
 | `site/public/assets/` | Branding and social image. |
 | `scripts/sync-docs.mjs` | Markdown import and sidebar generation. |
 | `site/docs/`, `.vitepress/sidebar.json` | Generated files; do not edit or commit. |
-| `.github/workflows/deploy.yml` | Private checkout, build, and Pages deployment. |
+| `.github/workflows/deploy.yml` | Documentation sync, build, and Pages deployment. |
 
 The quickstart currently follows the source-installation flow documented by the framework. Update the landing page when the public package installation flow becomes available.
 

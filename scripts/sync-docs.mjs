@@ -1,4 +1,6 @@
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import childProcess from 'node:child_process';
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -35,7 +37,7 @@ export function convertMarkdown(markdown) {
       fence = marker[1];
       continue;
     }
-    // Links above docs/ point into the private framework repo; keep the label, drop the dead link.
+    // Links above docs/ target files not imported into the site; keep the label, drop the dead link.
     lines[i] = lines[i].replace(/\[([^\]]+)\]\(\.\.\/[^)]*\)/g, '$1');
     const anchor = lines[i].match(/^<a name="([\w-]+)"><\/a>$/);
     if (!anchor) continue;
@@ -80,13 +82,29 @@ export function syncDocs(source, root) {
   return pages.size;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const source = resolve(process.argv[2] || '.sources/framework/docs');
+export function syncRemoteDocs(root) {
+  const temporary = mkdtempSync(join(tmpdir(), 'dotblaze-framework-'));
+  const checkout = join(temporary, 'framework');
   try {
-    const count = syncDocs(source, process.cwd());
-    console.log(`Imported ${count} documentation pages from ${source}`);
+    childProcess.execFileSync('git', [
+      'clone', '--depth=1', '--filter=blob:none', '--sparse', '--branch', '1.x',
+      'https://github.com/dotblaze/framework.git', checkout,
+    ], { stdio: 'inherit' });
+    childProcess.execFileSync('git', ['-C', checkout, 'sparse-checkout', 'set', 'docs'], { stdio: 'inherit' });
+    return syncDocs(join(checkout, 'docs'), root);
+  } finally {
+    rmSync(temporary, { recursive: true, force: true });
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  try {
+    const count = process.argv[2]
+      ? syncDocs(resolve(process.argv[2]), process.cwd())
+      : syncRemoteDocs(process.cwd());
+    console.log(`Imported ${count} documentation pages`);
   } catch (error) {
-    console.error(`Docs import failed: ${error.message}\nRun npm run docs:sync -- <path-to-framework/docs>.`);
+    console.error(`Docs import failed: ${error.message}`);
     process.exitCode = 1;
   }
 }
