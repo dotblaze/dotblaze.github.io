@@ -38,6 +38,7 @@ export default defineConfig({
     logo: { src: '/assets/logo-icon.svg', alt: '' },
     nav: [
       { text: 'Framework', link: '/#features', activeMatch: '^/$' },
+      { text: 'Starter kit', link: '/starter-kit' },
       { text: 'Documentation', link: '/docs/installation', activeMatch: '^/docs/(?!compare-with-laravel)' },
       { text: 'Laravel comparison', link: '/docs/compare-with-laravel' },
     ],
