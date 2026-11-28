@@ -36,17 +36,6 @@ The Vite override uses the patched 6.4 release with VitePress 1.6; remove it whe
 
 `docs:sync` fetches the public framework repository over HTTPS without a token; no `DOCS_READ_TOKEN` secret is needed. An existing `DOCS_READ_TOKEN` secret can be removed. The temporary source checkout is deleted after sync and generated Markdown is ignored by git; the Pages artifact contains the rendered public site.
 
-### Framework repository: `dotblaze/framework`
-
-To rebuild automatically when documentation changes:
-
-1. Add the `website-docs.yml` workflow prepared in the framework's `.github/workflows/` folder.
-2. Create a fine-grained token for **dotblaze/dotblaze.github.io** with **Actions: Read and write**.
-3. Store it in the framework repository as **`WEBSITE_DEPLOY_TOKEN`**.
-4. Push a change under `docs/` to `1.x`. The workflow dispatches the website's `deploy.yml`, which fetches the latest documentation from the framework's `1.x` branch.
-
-Publish the website workflow before enabling the framework trigger. `WEBSITE_DEPLOY_TOKEN` is still required to dispatch a workflow in another repository, even when both repositories are public.
-
 ## Structure
 
 | Path | Purpose |
