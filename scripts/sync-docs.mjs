@@ -1,5 +1,5 @@
 import childProcess from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -37,6 +37,8 @@ export function convertMarkdown(markdown) {
       fence = marker[1];
       continue;
     }
+    // Make HTML image paths explicit relative imports for Vite's asset handling.
+    lines[i] = lines[i].replace(/(\b(?:src|srcset)=["'])images\//g, '$1./images/');
     // Links above docs/ target files not imported into the site; keep the label, drop the dead link.
     lines[i] = lines[i].replace(/\[([^\]]+)\]\(\.\.\/[^)]*\)/g, '$1');
     const anchor = lines[i].match(/^<a name="([\w-]+)"><\/a>$/);
@@ -59,7 +61,7 @@ export function syncDocs(source, root) {
   const destination = join(root, 'site/docs');
   if (resolve(source) === resolve(destination)) throw new Error('Use the framework docs as the source, not the generated site/docs folder.');
   const sidebar = parseSidebar(readFileSync(join(source, 'documentation.md'), 'utf8'));
-  // shortcut: source docs are flat Markdown files; extend the importer when they gain folders or local images.
+  // shortcut: Markdown pages are flat; extend the importer when they gain subfolders.
   const pages = new Map(readdirSync(source).filter(file => file.endsWith('.md')).map(file => [
     file, convertMarkdown(readFileSync(join(source, file), 'utf8')),
   ]));
@@ -76,6 +78,8 @@ export function syncDocs(source, root) {
   rmSync(destination, { recursive: true, force: true });
   mkdirSync(destination, { recursive: true });
   for (const [file, content] of pages) writeFileSync(join(destination, file), content);
+  const images = join(source, 'images');
+  if (existsSync(images)) cpSync(images, join(destination, 'images'), { recursive: true });
   const sidebarPath = join(root, '.vitepress/sidebar.json');
   mkdirSync(dirname(sidebarPath), { recursive: true });
   writeFileSync(sidebarPath, JSON.stringify(sidebar, null, 2) + '\n');

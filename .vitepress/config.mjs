@@ -39,7 +39,8 @@ export default defineConfig({
     nav: [
       { text: 'Framework', link: '/#features', activeMatch: '^/$' },
       { text: 'Starter kit', link: '/starter-kit' },
-      { text: 'Documentation', link: '/docs/installation', activeMatch: '^/docs/(?!compare-with-laravel)' },
+      { text: 'UI Kit', link: '/docs/ui' },
+      { text: 'Documentation', link: '/docs/installation', activeMatch: '^/docs/(?!(?:compare-with-laravel|ui)(?:/|$))' },
       { text: 'Laravel comparison', link: '/docs/compare-with-laravel' },
     ],
     sidebar: { '/docs/': sidebar.map(group => ({ ...group, collapsed: true })) },

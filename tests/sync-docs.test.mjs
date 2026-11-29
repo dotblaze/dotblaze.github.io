@@ -65,6 +65,14 @@ test('unlinks paths outside the docs folder but keeps their labels and code', ()
   assert.ok(output.includes('[x](../src)'));
 });
 
+test('normalizes HTML image imports without changing fenced examples', () => {
+  const picture = '<picture>\n  <source srcset="images/ui/avatar-dark.png">\n  <img src="images/ui/avatar.png" alt="Avatar">\n</picture>';
+  const example = `\`\`\`html\n${picture}\n\`\`\``;
+  const output = convertMarkdown(`${picture}\n${example}`);
+  assert.ok(output.includes(picture.replaceAll('="images/', '="./images/')));
+  assert.ok(output.includes(example));
+});
+
 test('preserves standalone and consecutive named anchors as link targets', () => {
   const input = '<a name="introduction"></a>\n\n<a name="complete-example"></a>\n\n## Complete Example\n\n<a name="note"></a>\nText';
   const output = convertMarkdown(input);
@@ -81,11 +89,17 @@ test('sync removes stale pages and leaves the last import intact on invalid inpu
   writeFileSync(join(source, 'documentation.md'), '- ## Start\n    - [Install](/docs/{{version}}/installation)\n');
   writeFileSync(join(source, 'installation.md'), '# Installation\n');
   writeFileSync(join(source, 'old.md'), '# Old page\n');
+  mkdirSync(join(source, 'images/ui'), { recursive: true });
+  const image = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x00, 0xff]);
+  writeFileSync(join(source, 'images/ui/avatar.png'), image);
   syncDocs(source, root);
   assert.ok(existsSync(join(root, 'site/docs/old.md')));
+  assert.deepEqual(readFileSync(join(root, 'site/docs/images/ui/avatar.png')), image);
   rmSync(join(source, 'old.md'));
+  rmSync(join(source, 'images'), { recursive: true });
   syncDocs(source, root);
   assert.ok(!existsSync(join(root, 'site/docs/old.md')));
+  assert.ok(!existsSync(join(root, 'site/docs/images')));
   assert.ok(readFileSync(join(root, 'site/docs/documentation.md'), 'utf8').includes('(/docs/installation)'));
   rmSync(join(source, 'installation.md'));
   assert.throws(() => syncDocs(source, root), /Missing documentation page/);
