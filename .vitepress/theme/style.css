@@ -136,6 +136,8 @@
 }
 
 @media (max-width: 959px) {
+  .Layout .VPNav { position: sticky; }
+  .Layout .VPLocalNav { top: var(--vp-nav-height); }
   .VPNavBarSearch .DocSearch-Button { width: 44px; height: 44px; padding: 0; justify-content: center; }
   .VPNavBarSearch .DocSearch-Button-Placeholder, .VPNavBarSearch .DocSearch-Button-Keys { display: none; }
   .VPNavBarSearch .DocSearch-Search-Icon { margin: 0; }
