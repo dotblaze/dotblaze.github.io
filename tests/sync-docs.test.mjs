@@ -73,6 +73,16 @@ test('normalizes HTML image imports without changing fenced examples', () => {
   assert.ok(output.includes(example));
 });
 
+test('preserves system-theme pictures and fenced examples', () => {
+  const picture = '<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="images/ui/avatar-dark.png">\n  <img src="images/ui/avatar.png" alt="Avatar">\n</picture>';
+  for (const fence of ['```', '~~~']) {
+    const example = `${fence}html\n${picture}\n${fence}`;
+    const output = convertMarkdown(`${picture}\n${example}\nAfter`);
+    assert.ok(output.includes(picture.replaceAll('="images/', '="./images/')));
+    assert.ok(output.includes(`${example}\nAfter`));
+  }
+});
+
 test('preserves standalone and consecutive named anchors as link targets', () => {
   const input = '<a name="introduction"></a>\n\n<a name="complete-example"></a>\n\n## Complete Example\n\n<a name="note"></a>\nText';
   const output = convertMarkdown(input);
