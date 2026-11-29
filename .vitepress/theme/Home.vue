@@ -17,8 +17,7 @@ const features = [
           <div class="relative min-w-0">
             <p class="eyebrow mb-7"><span class="mr-2 inline-block size-1.5 bg-blaze" aria-hidden="true"></span> THE FULL-STACK FRAMEWORK FOR .NET 10</p>
             <h1 id="hero-title" class="text-[clamp(2.75rem,4.8vw,4.25rem)] leading-[1.08] font-medium tracking-[-.065em]">
-              The joy of Laravel.<br>
-              <span class="text-blaze">The power of .NET.</span>
+              The elegant .NET web framework <span class="text-blaze">for Artisans.</span>
             </h1>
             <p class="mt-7 max-w-md text-lg leading-8 text-muted">Familiar conventions. Expressive C#. Everything you need to turn your next big idea into an application you'll love building.</p>
             <div class="mt-9 flex flex-wrap gap-3">
