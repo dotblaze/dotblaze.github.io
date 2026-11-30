@@ -43,6 +43,7 @@ export default defineConfig({
       { text: 'Documentation', link: '/docs/installation', activeMatch: '^/docs/(?!(?:compare-with-laravel|ui)(?:/|$))' },
       { text: 'Laravel comparison', link: '/docs/compare-with-laravel' },
     ],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/dotblaze/framework' }],
     sidebar: { '/docs/': sidebar.map(group => ({ ...group, collapsed: true })) },
     search: { provider: 'local' },
     outline: { level: [2, 3], label: 'On this page' },
