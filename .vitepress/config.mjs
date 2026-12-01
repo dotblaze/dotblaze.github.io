@@ -41,7 +41,7 @@ export default defineConfig({
       { text: 'Starter kit', link: '/starter-kit' },
       { text: 'UI Kit', link: '/docs/ui' },
       { text: 'Documentation', link: '/docs/installation', activeMatch: '^/docs/(?!(?:compare-with-laravel|ui)(?:/|$))' },
-      { text: 'Laravel comparison', link: '/docs/compare-with-laravel' },
+      // { text: 'Laravel comparison', link: '/docs/compare-with-laravel' },
     ],
     socialLinks: [{ icon: 'github', link: 'https://github.com/dotblaze/framework' }],
     sidebar: { '/docs/': sidebar.map(group => ({ ...group, collapsed: true })) },
