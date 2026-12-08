@@ -104,10 +104,11 @@
 .VPSidebar .group + .group { border-top: 0; padding-top: 8px; }
 .VPSidebarItem.level-0 > .item > .text { font-size: 13px; font-weight: 600; }
 .VPSidebarItem.level-0 > .items { padding-top: 8px; }
-.VPSidebarItem.level-1 > .item { padding-left: 16px; border-left: 1px solid var(--color-line); }
+.VPSidebarItem.level-1 { border-left: 1px solid var(--color-line); }
+.VPSidebarItem.level-1 > .item { padding-left: 16px; }
 .VPSidebarItem.level-1 > .items { margin-left: 16px; }
 .VPSidebarItem.level-1 .text { padding-block: 6px; font-size: 13px; font-weight: 400; }
-.VPSidebarItem.level-1.is-active > .item { border-left-color: var(--color-blaze); background: var(--vp-c-brand-soft); }
+.VPSidebarItem.level-1.is-active > .item { box-shadow: -1px 0 0 var(--color-blaze); background: var(--vp-c-brand-soft); }
 .VPSidebarItem.level-1.is-active > .item .text { font-weight: 500; }
 .vp-doc h1 { margin-bottom: 32px; font-size: clamp(2.25rem, 4vw, 3rem); font-weight: 500; line-height: 1.15; letter-spacing: -.045em; }
 .vp-doc h2 { margin-top: 56px; padding-top: 0; border-top: 0; font-size: 28px; font-weight: 500; letter-spacing: -.035em; }
