@@ -6,19 +6,28 @@ import { pathToFileURL } from 'node:url';
 
 export function parseSidebar(markdown) {
   const groups = [];
+  const parents = [];
+  const sections = [];
   for (const line of markdown.split(/\r?\n/)) {
     if (!line.trim()) continue;
-    const heading = line.match(/^- ## (.+)$/);
-    const link = line.match(/^\s+- \[([^\]]+)\]\(\/docs\/\{\{version\}\}\/([a-z0-9-]+)\)$/);
-    if (heading) {
-      groups.push({ text: heading[1], collapsed: false, items: [] });
-    } else if (link && groups.length) {
-      groups.at(-1).items.push({ text: link[1], link: `/docs/${link[2]}` });
+    const depth = line.match(/^ */)[0].length / 4;
+    const heading = line.trimStart().match(/^- (#{2,6}) (.+)$/);
+    const link = line.trimStart().match(/^- \[([^\]]+)\]\(\/docs\/\{\{version\}\}\/([a-z0-9-]+)\)$/);
+    if (!Number.isInteger(depth) || depth > parents.length) throw new Error(`Unrecognized documentation navigation: ${line}`);
+    parents.length = depth;
+    const siblings = depth ? parents.at(-1).items : groups;
+    if (heading && heading[1].length === depth + 2) {
+      const group = { text: heading[2], collapsed: depth > 0, items: [] };
+      siblings.push(group);
+      parents.push(group);
+      sections.push(group);
+    } else if (link && depth) {
+      siblings.push({ text: link[1], link: `/docs/${link[2]}` });
     } else {
       throw new Error(`Unrecognized documentation navigation: ${line}`);
     }
   }
-  if (!groups.length || groups.some(group => !group.items.length)) {
+  if (!groups.length || sections.some(group => !group.items.length)) {
     throw new Error('Documentation navigation must contain non-empty groups.');
   }
   return groups;
@@ -63,15 +72,18 @@ export function syncDocs(source, root) {
   const sidebar = parseSidebar(readFileSync(join(source, 'documentation.md'), 'utf8'));
   // shortcut: Markdown pages are flat; extend the importer when they gain subfolders.
   const pages = new Map(readdirSync(source).filter(file => file.endsWith('.md')).map(file => [
-    file, convertMarkdown(readFileSync(join(source, file), 'utf8')),
+    // Some Windows checkouts retain README.md for the tracked readme.md page.
+    file.toLowerCase() === 'readme.md' ? 'readme.md' : file, convertMarkdown(readFileSync(join(source, file), 'utf8')),
   ]));
-  for (const item of sidebar.flatMap(group => group.items)) {
-    if (!pages.has(`${item.link.slice('/docs/'.length)}.md`)) throw new Error(`Missing documentation page: ${item.link}`);
+  function renderContents(items, level) {
+    return items.map(item => {
+      if (item.items) return `\n${'#'.repeat(level)} ${item.text}\n\n${renderContents(item.items, level + 1)}\n`;
+      if (!pages.has(`${item.link.slice('/docs/'.length)}.md`)) throw new Error(`Missing documentation page: ${item.link}`);
+      return `- [${item.text}](${item.link})`;
+    }).join('\n');
   }
+  pages.set('documentation.md', '# Documentation\n' + renderContents(sidebar, 2) + '\n');
   if (!pages.has('installation.md')) throw new Error('The installation page is required.');
-  pages.set('documentation.md', '# Documentation\n\n' + sidebar.map(group =>
-    `## ${group.text}\n\n${group.items.map(item => `- [${item.text}](${item.link})`).join('\n')}`,
-  ).join('\n\n') + '\n');
   pages.set('index.md', '# DotBlaze Documentation\n\nStart with [Installation](installation.md), or browse the [full documentation](documentation.md).\n');
 
   // Validate and read everything before replacing the disposable generated content.

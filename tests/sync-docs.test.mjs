@@ -49,6 +49,21 @@ test('imports Laravel-style navigation and rejects malformed or empty sections',
   assert.throws(() => parseSidebar('    - [Install](/docs/{{version}}/installation)'), /Unrecognized/);
 });
 
+test('indexes nested chapters and resumes at the correct parent', () => {
+  const markdown = [
+    '- ## Panel', '    - ### Tables', '        - #### Columns',
+    '            - [Text column](/docs/{{version}}/text-column)',
+    '        - [Actions](/docs/{{version}}/actions)',
+    '    - ### Forms', '        - [Overview](/docs/{{version}}/forms)',
+  ].join('\n');
+  const [panel] = parseSidebar(markdown);
+  const [tables, forms] = panel.items;
+  assert.deepEqual(tables.items[0].items, [{ text: 'Text column', link: '/docs/text-column' }]);
+  assert.equal(tables.items[1].link, '/docs/actions');
+  assert.equal(forms.items[0].link, '/docs/forms');
+  assert.throws(() => parseSidebar(markdown.replace('        - #### Columns', '        - #### Empty\n        - #### Columns')), /non-empty/);
+});
+
 test('preserves code examples while moving legacy anchors onto headings', () => {
   const code = '```html\n<a name="example"></a>\n## Example\n```\n~~~md\n<a name="another"></a>\n## Another\n~~~';
   const input = `<a name="stable-link"></a>\n\n## Renamed Heading\n\n[Next](models.md#queries)\n\n${code}`;

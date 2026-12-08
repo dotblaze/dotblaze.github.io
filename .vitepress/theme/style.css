@@ -105,6 +105,7 @@
 .VPSidebarItem.level-0 > .item > .text { font-size: 13px; font-weight: 600; }
 .VPSidebarItem.level-0 > .items { padding-top: 8px; }
 .VPSidebarItem.level-1 > .item { padding-left: 16px; border-left: 1px solid var(--color-line); }
+.VPSidebarItem.level-1 > .items { margin-left: 16px; }
 .VPSidebarItem.level-1 .text { padding-block: 6px; font-size: 13px; font-weight: 400; }
 .VPSidebarItem.level-1.is-active > .item { border-left-color: var(--color-blaze); background: var(--vp-c-brand-soft); }
 .VPSidebarItem.level-1.is-active > .item .text { font-weight: 500; }
@@ -116,6 +117,8 @@
 .vp-doc a { font-weight: 500; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .vp-doc :not(pre) > code { padding: 3px 6px; border: 1px solid var(--color-line); border-radius: 3px; font-size: .85em; }
 .vp-doc div[class*='language-'] { border: 1px solid var(--color-line); border-radius: 4px; }
+.vp-doc picture.panel-example { display: block; margin-block: 1.25rem; }
+.vp-doc picture.panel-example img { width: 100%; height: auto; }
 .vp-doc .custom-block { border-radius: 4px; }
 .VPDocAsideOutline .outline-title { font-size: 12px; font-weight: 500; }
 .VPDocAsideOutline .outline-link { font-size: 12px; }
